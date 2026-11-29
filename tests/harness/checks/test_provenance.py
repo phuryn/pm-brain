@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 Unit tests for the provenance-vocabulary recognition inside no_orphan_evidence.
 
