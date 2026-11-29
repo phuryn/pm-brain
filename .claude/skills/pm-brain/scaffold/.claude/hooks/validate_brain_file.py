@@ -41,6 +41,10 @@ _PROVENANCE_NON_PATH_RES = (
     re.compile(r"\(intuition,\s*[^,]+,\s*\d{4}-\d{2}-\d{2}\)", re.IGNORECASE),
     re.compile(r"\(industry-knowledge\)", re.IGNORECASE),
     re.compile(r"\(chat,\s*no artifact\)", re.IGNORECASE),
+    re.compile(r"\((?:شفهي|صاحب مصلحة)[،,]\s*[^،,]+[،,]\s*\d{4}-\d{2}-\d{2}\)", re.IGNORECASE),
+    re.compile(r"\(حدس[،,]\s*[^،,]+[،,]\s*\d{4}-\d{2}-\d{2}\)", re.IGNORECASE),
+    re.compile(r"\(معرفة قطاعية\)", re.IGNORECASE),
+    re.compile(r"\(محادثة[،,]\s*بدون مستند\)", re.IGNORECASE),
 )
 
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
@@ -50,7 +54,7 @@ _BARE_PLACEHOLDER_RE = re.compile(
     r"^\s*[*_`]*\s*"
     r"\(?\s*(none(\s+yet)?|n/?a|tbd|todo|"
     r"nothing\s+yet|no\s+evidence(\s+yet)?|"
-    r"not\s+yet|pending|open|[—–-])\s*\)?"
+    r"not\s+yet|pending|open|لا\s+يوجد(\s+بعد)?|قيد\s+الانتظار|غير\s+متاح|لم\s+يتوفر(\s+بعد)?|[—–-])\s*\)?"
     r"\s*[*_`]*\s*[.!]?\s*$",
     re.IGNORECASE,
 )
@@ -62,7 +66,7 @@ _PAREN_ABSENCE_RE = re.compile(
 )
 
 _BOLD_EVIDENCE_LABEL_RE = re.compile(
-    r"^\s*[-*]\s+\*\*Evidence\s+(for|against)\s*:\*\*\s*$", re.IGNORECASE
+    r"^\s*[-*]\s+\*\*(?:Evidence\s+(?:for|against)|(?:الأدلة|أدلة)\s+(?:المؤيدة|المعارضة|مؤيدة|معارضة))\s*:\*\*\s*$", re.IGNORECASE
 )
 
 _FENCED_CODE_RE = re.compile(r"^```[^\n]*\n.*?^```[ \t]*$", re.DOTALL | re.MULTILINE)
@@ -127,7 +131,7 @@ def _iter_evidence_rows(text: str):
         if hm:
             d = len(hm.group(1))
             header = hm.group(2).lower()
-            if "evidence" in header:
+            if any(k in header for k in ("evidence", "الأدلة", "أدلة", "الدليل")):
                 in_evidence = True
                 depth = d
             elif in_evidence and d <= depth:
